@@ -44,6 +44,6 @@
     "vite": "^8.0.0"
   },
   "scripts": {
-    "release": "pnpm publish --access public"
+    "release": "npm publish --access public"
   }
 }
