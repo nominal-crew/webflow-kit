@@ -88,6 +88,12 @@ export function contentTypeFor(fileName) {
   return contentTypes[extension] || "application/octet-stream";
 }
 
+// Vite's content hash in the file name (`[name]-[hash].ext`): the URL changes with the
+// content, so the file can be cached for good.
+export function isHashedFile(fileName) {
+  return /-[\w-]{8}\.[a-z0-9]+$/i.test(path.basename(fileName));
+}
+
 export function isIncludedUpload(fileName, include) {
   if (!include?.length) {
     return true;
@@ -220,7 +226,10 @@ export async function deployEnvironment(environment, rawOptions) {
       destination: file.destination,
       body,
       contentType: file.contentType,
-      cacheControl,
+      cacheControl:
+        environment === "production" && isHashedFile(file.destination)
+          ? "public, max-age=31536000, immutable"
+          : cacheControl,
     });
 
     console.log(`Uploaded: ${file.destination}`);

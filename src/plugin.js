@@ -7,28 +7,40 @@ function createConfigPlugin(options) {
 
   return {
     name: "webflow-kit-config",
-    config() {
+    config(_config, { command }) {
+      if (command !== "build") {
+        return { server: options.server };
+      }
+
+      // Regular (non-library) build: library mode inlines every asset referenced from CSS
+      // (fonts, images) as base64, whatever its size. Here assets above `assets.inlineLimit`
+      // are emitted next to the bundle with a hashed name, and `base: "./"` keeps their URLs
+      // relative to bundle.css, so they resolve under any CDN prefix (staging / production).
       return {
+        base: "./",
         build: {
           outDir: options.outDir,
           emptyOutDir: true,
           sourcemap: isStagingSync ? false : !isProduction,
           minify: isProduction ? "oxc" : false,
-          lib: {
-            entry: options.entry,
-            formats: ["es"],
-            fileName: () => options.assets.js,
-          },
+          assetsInlineLimit: options.assets.inlineLimit,
+          // No modulepreload polyfill / preload helper in bundle.js: it is a single script.
+          modulePreload: false,
           rollupOptions: {
+            input: options.entry,
+            preserveEntrySignatures: "exports-only",
             output: {
+              format: "es",
               entryFileNames: options.assets.js,
               chunkFileNames: options.assets.chunks,
               assetFileNames: (assetInfo) => {
-                if (assetInfo.name?.endsWith(".css")) {
+                const name = assetInfo.names?.[0] ?? assetInfo.name ?? "";
+
+                if (name.endsWith(".css")) {
                   return options.assets.css;
                 }
 
-                return "assets/[name][extname]";
+                return options.assets.files;
               },
             },
           },

@@ -85,6 +85,8 @@ export function resolveOptions(raw = {}) {
       js: raw.assets?.js || "bundle.js",
       css: raw.assets?.css || "bundle.css",
       chunks: raw.assets?.chunks || "assets/[name]-[hash].js",
+      files: raw.assets?.files || "assets/[name]-[hash][extname]",
+      inlineLimit: raw.assets?.inlineLimit ?? 4096,
     },
     upload: {
       include: resolveUploadInclude(raw.upload?.include),

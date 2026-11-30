@@ -170,6 +170,8 @@ upload: {
 
 Code-split chunks stay next to the entry on the CDN (`./assets/…` from `bundle.js`). Override the pattern with `assets.chunks`.
 
+Files referenced from CSS or JS (fonts, images) above `assets.inlineLimit` (4 KB) are emitted as `assets/[name]-[hash][extname]`, with URLs relative to `bundle.css` / `bundle.js`, so they work under any environment folder. Smaller ones are inlined as base64. Add their extensions to `upload.include` (for example `woff2`). On production, hashed files get `Cache-Control: public, max-age=31536000, immutable`; `bundle.js` / `bundle.css` keep `max-age=3600`.
+
 CLI (same thing, from the site cwd after a build):
 
 ```bash
@@ -179,20 +181,22 @@ webflow-kit deploy production
 
 ## Plugin options
 
-| Option                         | Default                   | Description                           |
-| ------------------------------ | ------------------------- | ------------------------------------- |
-| `cdn`                          | `PUBLIC_ASSET_URL`        | Public CDN origin (no trailing slash) |
-| `mode`                         | from Vite                 | `staging` or `production`             |
-| `name`                         | `PROJECT_ID` or `project` | R2 folder                             |
-| `entry`                        | `./src/js/main.js`        | JS entry                              |
-| `outDir`                       | `dist`                    | Build output                          |
-| `assets.js`                    | `bundle.js`               | Uploaded JS filename                  |
-| `assets.css`                   | `bundle.css`              | Uploaded CSS filename                 |
-| `assets.chunks`                | `assets/[name]-[hash].js` | Code-split chunk filenames            |
-| `upload.include`               | all files                 | Allowed extensions, without the dot   |
-| `environments.staging.path`    | `staging`                 | Folder under `{name}/`                |
-| `environments.production.path` | `production`              | Folder under `{name}/`                |
-| `server`                       | HTTP `localhost:3000`     | Vite `server` overrides               |
+| Option                         | Default                         | Description                             |
+| ------------------------------ | ------------------------------- | --------------------------------------- |
+| `cdn`                          | `PUBLIC_ASSET_URL`              | Public CDN origin (no trailing slash)   |
+| `mode`                         | from Vite                       | `staging` or `production`               |
+| `name`                         | `PROJECT_ID` or `project`       | R2 folder                               |
+| `entry`                        | `./src/js/main.js`              | JS entry                                |
+| `outDir`                       | `dist`                          | Build output                            |
+| `assets.js`                    | `bundle.js`                     | Uploaded JS filename                    |
+| `assets.css`                   | `bundle.css`                    | Uploaded CSS filename                   |
+| `assets.chunks`                | `assets/[name]-[hash].js`       | Code-split chunk filenames              |
+| `assets.files`                 | `assets/[name]-[hash][extname]` | Emitted asset filenames (fonts, images) |
+| `assets.inlineLimit`           | `4096`                          | Max size in bytes to inline as base64   |
+| `upload.include`               | all files                       | Allowed extensions, without the dot     |
+| `environments.staging.path`    | `staging`                       | Folder under `{name}/`                  |
+| `environments.production.path` | `production`                    | Folder under `{name}/`                  |
+| `server`                       | HTTP `localhost:3000`           | Vite `server` overrides                 |
 
 Default server: `host: true`, `strictPort: true`, `cors: true`, HMR on `ws://localhost:3000`. Override via `server` in `webflow.config.js` if a site cannot use port 3000 — then set the loader `data-dev-origin` to match.
 
